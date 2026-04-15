@@ -1,0 +1,729 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Proud Partners – Messenger Utility Console</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Syne:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #111118;
+    --border: #1e1e2e;
+    --accent: #1877F2;
+    --accent2: #42b883;
+    --text: #e8e8f0;
+    --muted: #6b6b80;
+    --danger: #ff4757;
+    --success: #2ed573;
+    --warn: #ffa502;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+
+  /* ── header ── */
+  header {
+    border-bottom: 1px solid var(--border);
+    padding: 18px 40px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    background: var(--surface);
+  }
+  .logo-mark {
+    width: 36px; height: 36px;
+    background: var(--accent);
+    border-radius: 8px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 18px; font-weight: 800; color: #fff;
+    flex-shrink: 0;
+  }
+  header h1 { font-size: 16px; font-weight: 700; letter-spacing: .02em; }
+  header span { font-size: 12px; color: var(--muted); font-family: 'DM Mono', monospace; margin-left: auto; }
+
+  /* ── layout ── */
+  main {
+    flex: 1;
+    display: grid;
+    grid-template-columns: 300px 1fr;
+    gap: 0;
+  }
+
+  /* ── sidebar ── */
+  aside {
+    border-right: 1px solid var(--border);
+    background: var(--surface);
+    padding: 32px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .sidebar-label {
+    font-size: 10px;
+    letter-spacing: .12em;
+    color: var(--muted);
+    text-transform: uppercase;
+    margin-bottom: 8px;
+    margin-top: 16px;
+  }
+  .sidebar-label:first-child { margin-top: 0; }
+
+  .step-btn {
+    background: none;
+    border: 1px solid transparent;
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--muted);
+    font-family: 'Syne', sans-serif;
+    font-size: 13px;
+    cursor: pointer;
+    text-align: left;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    transition: all .2s;
+  }
+  .step-btn:hover { border-color: var(--border); color: var(--text); }
+  .step-btn.active { background: rgba(24,119,242,.12); border-color: var(--accent); color: var(--accent); }
+  .step-btn.done { color: var(--success); }
+  .step-btn.done .step-num { background: var(--success); color: #000; }
+  .step-num {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--border);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 11px; font-weight: 700;
+    flex-shrink: 0;
+  }
+  .step-btn.active .step-num { background: var(--accent); color: #fff; }
+
+  /* ── content area ── */
+  .content {
+    padding: 48px;
+    overflow-y: auto;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; animation: fadeIn .3s ease; }
+  @keyframes fadeIn { from { opacity:0; transform:translateY(8px); } to { opacity:1; transform:none; } }
+
+  .panel-title {
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -.02em;
+    margin-bottom: 6px;
+  }
+  .panel-sub {
+    font-size: 14px;
+    color: var(--muted);
+    margin-bottom: 36px;
+    line-height: 1.6;
+  }
+
+  /* ── card ── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 28px;
+    margin-bottom: 20px;
+  }
+  .card-title {
+    font-size: 13px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--muted);
+    margin-bottom: 20px;
+  }
+
+  /* ── form elements ── */
+  label {
+    display: block;
+    font-size: 12px;
+    color: var(--muted);
+    margin-bottom: 6px;
+    margin-top: 16px;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .04em;
+  }
+  label:first-child { margin-top: 0; }
+  input, textarea, select {
+    width: 100%;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    outline: none;
+    transition: border-color .2s;
+    resize: vertical;
+  }
+  input:focus, textarea:focus, select:focus { border-color: var(--accent); }
+  select option { background: var(--surface); }
+
+  /* ── buttons ── */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 24px;
+    border-radius: 8px;
+    font-family: 'Syne', sans-serif;
+    font-size: 14px;
+    font-weight: 700;
+    cursor: pointer;
+    border: none;
+    transition: all .2s;
+    text-decoration: none;
+  }
+  .btn-primary { background: var(--accent); color: #fff; }
+  .btn-primary:hover { background: #1565d8; }
+  .btn-success { background: var(--success); color: #000; }
+  .btn-success:hover { background: #26c263; }
+  .btn-outline {
+    background: none;
+    border: 1px solid var(--border);
+    color: var(--text);
+  }
+  .btn-outline:hover { border-color: var(--accent); color: var(--accent); }
+  .btn:disabled { opacity: .4; cursor: not-allowed; }
+  .btn-fb {
+    background: #1877F2;
+    color: #fff;
+    font-size: 15px;
+    padding: 14px 28px;
+  }
+  .btn-fb:hover { background: #1565d8; }
+  .btn-fb svg { width: 20px; height: 20px; fill: #fff; }
+
+  /* ── status badge ── */
+  .badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-weight: 700;
+    font-family: 'DM Mono', monospace;
+    letter-spacing: .04em;
+  }
+  .badge-success { background: rgba(46,213,115,.15); color: var(--success); }
+  .badge-warn { background: rgba(255,165,2,.15); color: var(--warn); }
+  .badge-info { background: rgba(24,119,242,.15); color: var(--accent); }
+  .badge-danger { background: rgba(255,71,87,.15); color: var(--danger); }
+  .badge::before { content:''; width:6px; height:6px; border-radius:50%; background:currentColor; }
+
+  /* ── response box ── */
+  .response-box {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 16px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    line-height: 1.7;
+    color: var(--accent2);
+    white-space: pre-wrap;
+    word-break: break-all;
+    min-height: 60px;
+    margin-top: 12px;
+    display: none;
+  }
+  .response-box.visible { display: block; }
+
+  /* ── token display ── */
+  .token-display {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 14px;
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--accent2);
+    word-break: break-all;
+    line-height: 1.6;
+    margin-top: 12px;
+  }
+
+  /* ── permission list ── */
+  .perm-list { list-style: none; display: flex; flex-direction: column; gap: 8px; }
+  .perm-item {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  .perm-item .dot { width:8px; height:8px; border-radius:50%; background:var(--accent); flex-shrink:0; }
+
+  /* ── messenger preview ── */
+  .msg-preview {
+    background: #f0f2f5;
+    border-radius: 12px;
+    padding: 20px;
+    margin-top: 16px;
+    max-width: 380px;
+  }
+  .msg-bubble {
+    background: #fff;
+    border-radius: 12px 12px 12px 2px;
+    padding: 12px 16px;
+    font-family: -apple-system, sans-serif;
+    font-size: 14px;
+    color: #1c1e21;
+    box-shadow: 0 1px 2px rgba(0,0,0,.1);
+    line-height: 1.6;
+  }
+  .msg-time {
+    font-size: 11px;
+    color: #65676b;
+    margin-top: 6px;
+    font-family: -apple-system, sans-serif;
+  }
+
+  /* ── divider ── */
+  .divider {
+    border: none;
+    border-top: 1px solid var(--border);
+    margin: 24px 0;
+  }
+
+  /* ── info box ── */
+  .info-box {
+    background: rgba(24,119,242,.08);
+    border: 1px solid rgba(24,119,242,.2);
+    border-radius: 8px;
+    padding: 14px 16px;
+    font-size: 13px;
+    color: #a0b4d6;
+    line-height: 1.6;
+    margin-bottom: 20px;
+  }
+  .info-box strong { color: var(--accent); }
+
+  .row { display: flex; gap: 12px; align-items: flex-end; }
+  .row > * { flex: 1; }
+  .row .btn { flex: 0 0 auto; margin-bottom: 0; }
+
+  #userInfo {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    margin-top: 16px;
+  }
+  #userInfo img { width: 40px; height: 40px; border-radius: 50%; }
+  #userInfo .name { font-weight: 700; font-size: 14px; }
+  #userInfo .uid { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--muted); }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo-mark">P</div>
+  <h1>Proud Partners — Messenger Utility Console</h1>
+  <span>App ID: 1378544243960285</span>
+</header>
+
+<main>
+  <aside>
+    <div class="sidebar-label">Setup</div>
+    <button class="step-btn active" onclick="showPanel('p1')" id="btn1">
+      <span class="step-num">1</span> Facebook Login
+    </button>
+    <button class="step-btn" onclick="showPanel('p2')" id="btn2">
+      <span class="step-num">2</span> Select Page
+    </button>
+
+    <div class="sidebar-label">Template</div>
+    <button class="step-btn" onclick="showPanel('p3')" id="btn3">
+      <span class="step-num">3</span> Create Template
+    </button>
+    <button class="step-btn" onclick="showPanel('p4')" id="btn4">
+      <span class="step-num">4</span> Send Message
+    </button>
+  </aside>
+
+  <div class="content">
+
+    <!-- ── PANEL 1: Facebook Login ── -->
+    <div class="panel active" id="p1">
+      <div class="panel-title">Facebook Login</div>
+      <div class="panel-sub">Connect your Facebook account to grant the required permissions for Messenger Utility Messaging.</div>
+
+      <div class="card">
+        <div class="card-title">Required Permissions</div>
+        <ul class="perm-list">
+          <li class="perm-item"><span class="dot"></span>pages_show_list — Access list of managed Pages</li>
+          <li class="perm-item"><span class="dot"></span>pages_manage_metadata — Subscribe to Page webhooks</li>
+          <li class="perm-item"><span class="dot"></span>pages_messaging — Send messages via Messenger</li>
+          <li class="perm-item"><span class="dot"></span>pages_utility_messaging — Manage utility message templates</li>
+        </ul>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Authenticate</div>
+        <div class="info-box">
+          Clicking the button below will open a Facebook login popup. You will be asked to grant the permissions listed above to this app.
+        </div>
+        <button class="btn btn-fb" onclick="fbLogin()">
+          <svg viewBox="0 0 24 24"><path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/></svg>
+          Continue with Facebook
+        </button>
+
+        <div id="userInfo" style="display:none">
+          <img id="userPic" src="" alt="">
+          <div>
+            <div class="name" id="userName"></div>
+            <div class="uid" id="userId"></div>
+          </div>
+          <span class="badge badge-success" style="margin-left:auto">Connected</span>
+        </div>
+
+        <div class="response-box" id="loginResponse"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="showPanel('p2')" style="margin-top:8px">Next: Select Page →</button>
+    </div>
+
+    <!-- ── PANEL 2: Select Page ── -->
+    <div class="panel" id="p2">
+      <div class="panel-title">Select Page</div>
+      <div class="panel-sub">Choose the Facebook Page that will send Utility Messages through Messenger.</div>
+
+      <div class="card">
+        <div class="card-title">Your Pages</div>
+        <button class="btn btn-outline" onclick="loadPages()" style="margin-bottom:16px">🔄 Load Pages</button>
+        <div id="pagesList"></div>
+      </div>
+
+      <div class="card" id="selectedPageCard" style="display:none">
+        <div class="card-title">Selected Page</div>
+        <div id="selectedPageInfo"></div>
+        <div class="token-display" id="pageTokenDisplay"></div>
+      </div>
+
+      <button class="btn btn-primary" onclick="showPanel('p3')" style="margin-top:8px">Next: Create Template →</button>
+    </div>
+
+    <!-- ── PANEL 3: Create Template ── -->
+    <div class="panel" id="p3">
+      <div class="panel-title">Create Utility Template</div>
+      <div class="panel-sub">Create a custom utility message template via the Meta API. Templates are approved within seconds.</div>
+
+      <div class="card">
+        <div class="card-title">Template Settings</div>
+
+        <label>Template Name (lowercase, underscores only)</label>
+        <input type="text" id="tplName" placeholder="e.g. seminar_confirmation_jp" value="seminar_registration_confirm">
+
+        <label>Language</label>
+        <select id="tplLang">
+          <option value="ja">Japanese (ja)</option>
+          <option value="en">English (en)</option>
+          <option value="vi">Vietnamese (vi)</option>
+          <option value="tl">Filipino (tl)</option>
+          <option value="id">Indonesian (id)</option>
+          <option value="my">Burmese (my)</option>
+          <option value="ne">Nepali (ne)</option>
+        </select>
+
+        <label>Body Text (use {{customer_name}}, {{event_date}} as placeholders)</label>
+        <textarea id="tplBody" rows="5" placeholder="Enter message body...">{{customer_name}}様、セミナーへのご登録ありがとうございます！
+
+日時：{{event_date}}
+当日のご参加をお待ちしております。</textarea>
+
+        <label>Example: customer_name</label>
+        <input type="text" id="exName" value="田中">
+        <label>Example: event_date</label>
+        <input type="text" id="exDate" value="2025年5月10日">
+      </div>
+
+      <div class="card">
+        <div class="card-title">Preview</div>
+        <div class="msg-preview">
+          <div class="msg-bubble" id="previewBubble">—</div>
+          <div class="msg-time">Messenger · just now</div>
+        </div>
+        <button class="btn btn-outline" onclick="updatePreview()" style="margin-top:12px">🔄 Update Preview</button>
+      </div>
+
+      <button class="btn btn-primary" onclick="createTemplate()" id="createBtn">
+        ✦ Create Template via API
+      </button>
+
+      <div class="response-box" id="createResponse"></div>
+    </div>
+
+    <!-- ── PANEL 4: Send Message ── -->
+    <div class="panel" id="p4">
+      <div class="panel-title">Send Utility Message</div>
+      <div class="panel-sub">Send the approved template to a recipient and verify delivery in Messenger.</div>
+
+      <div class="card">
+        <div class="card-title">Template Status</div>
+        <div id="templateStatus">
+          <span class="badge badge-warn">No template created yet</span>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Recipient</div>
+        <label>Page-Scoped User ID (PSID)</label>
+        <div class="row">
+          <input type="text" id="recipientPsid" placeholder="e.g. 2348927398743287">
+          <button class="btn btn-outline" onclick="getMyPsid()">Get My PSID</button>
+        </div>
+        <div class="info-box" style="margin-top:14px; margin-bottom:0">
+          <strong>How to get PSID:</strong> The recipient must have previously sent a message to your Page. You can retrieve their PSID from the Messenger webhook or by clicking "Get My PSID" above (for your own account).
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Message Parameters</div>
+        <label>customer_name</label>
+        <input type="text" id="sendName" placeholder="田中">
+        <label>event_date</label>
+        <input type="text" id="sendDate" placeholder="2025年5月10日">
+      </div>
+
+      <button class="btn btn-success" onclick="sendMessage()" id="sendBtn">
+        ▶ Send Message
+      </button>
+
+      <div class="response-box" id="sendResponse"></div>
+
+      <div class="card" style="margin-top:20px" id="successCard" style="display:none">
+        <div class="card-title">✅ Delivery Confirmation</div>
+        <p style="font-size:13px; color:var(--muted); line-height:1.7;">
+          Message sent successfully. Please open the <strong style="color:var(--text)">Messenger app</strong> on your phone or <a href="https://www.messenger.com" target="_blank" style="color:var(--accent)">messenger.com</a> to verify receipt — capture this in your screen recording.
+        </p>
+      </div>
+    </div>
+
+  </div>
+</main>
+
+<!-- Facebook SDK -->
+<script>
+  const APP_ID = '1378544243960285';
+  let accessToken = null;
+  let pageToken = null;
+  let pageId = null;
+  let templateName = null;
+
+  // ── FB SDK Init ──
+  window.fbAsyncInit = function() {
+    FB.init({ appId: APP_ID, cookie: true, xfbml: true, version: 'v25.0' });
+  };
+  (function(d, s, id) {
+    var js, fjs = d.getElementsByTagName(s)[0];
+    if (d.getElementById(id)) return;
+    js = d.createElement(s); js.id = id;
+    js.src = "https://connect.facebook.net/en_US/sdk.js";
+    fjs.parentNode.insertBefore(js, fjs);
+  }(document, 'script', 'facebook-jssdk'));
+
+  // ── Panel navigation ──
+  function showPanel(id) {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.querySelectorAll('.step-btn').forEach(b => b.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    const idx = {'p1':'btn1','p2':'btn2','p3':'btn3','p4':'btn4'}[id];
+    document.getElementById(idx).classList.add('active');
+  }
+
+  // ── Login ──
+  function fbLogin() {
+    FB.login(function(response) {
+      if (response.authResponse) {
+        accessToken = response.authResponse.accessToken;
+        FB.api('/me', { fields: 'name,picture' }, function(me) {
+          document.getElementById('userInfo').style.display = 'flex';
+          document.getElementById('userName').textContent = me.name;
+          document.getElementById('userId').textContent = 'ID: ' + me.id;
+          document.getElementById('userPic').src = me.picture.data.url;
+          showResponse('loginResponse', { status: 'success', user: me.name, token_prefix: accessToken.substring(0,20) + '...' });
+          document.getElementById('btn1').classList.add('done');
+        });
+      } else {
+        showResponse('loginResponse', { status: 'cancelled', message: 'Login was cancelled or failed.' });
+      }
+    }, {
+      scope: 'pages_show_list,pages_manage_metadata,pages_messaging,pages_utility_messaging,business_management,pages_read_engagement'
+    });
+  }
+
+  // ── Load Pages ──
+  function loadPages() {
+    if (!accessToken) { alert('Please login first.'); return; }
+    FB.api('/me/accounts', function(res) {
+      const list = document.getElementById('pagesList');
+      if (!res.data || res.data.length === 0) {
+        list.innerHTML = '<p style="color:var(--muted);font-size:13px">No pages found.</p>';
+        return;
+      }
+      list.innerHTML = res.data.map(p => `
+        <div style="display:flex;align-items:center;gap:12px;padding:12px;border:1px solid var(--border);border-radius:8px;margin-bottom:8px;cursor:pointer" onclick="selectPage('${p.id}','${p.name}','${p.access_token}')">
+          <div style="font-weight:700;font-size:14px">${p.name}</div>
+          <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">ID: ${p.id}</div>
+          <span class="badge badge-info" style="margin-left:auto">Select</span>
+        </div>
+      `).join('');
+      document.getElementById('btn2').classList.add('done');
+    });
+  }
+
+  function selectPage(id, name, token) {
+    pageId = id;
+    pageToken = token;
+    document.getElementById('selectedPageCard').style.display = 'block';
+    document.getElementById('selectedPageInfo').innerHTML = `
+      <div style="font-weight:700;margin-bottom:4px">${name}</div>
+      <div style="font-family:'DM Mono',monospace;font-size:11px;color:var(--muted)">Page ID: ${id}</div>
+      <span class="badge badge-success" style="margin-top:8px;display:inline-flex">Page Token Acquired</span>
+    `;
+    document.getElementById('pageTokenDisplay').textContent = 'Page Access Token: ' + token.substring(0,30) + '...';
+  }
+
+  // ── Preview ──
+  function updatePreview() {
+    const body = document.getElementById('tplBody').value;
+    const name = document.getElementById('exName').value;
+    const date = document.getElementById('exDate').value;
+    const preview = body.replace('{{customer_name}}', name).replace('{{event_date}}', date);
+    document.getElementById('previewBubble').textContent = preview;
+  }
+  document.addEventListener('DOMContentLoaded', updatePreview);
+
+  // ── Create Template ──
+  async function createTemplate() {
+    if (!pageToken || !pageId) { alert('Please select a page first (Step 2).'); return; }
+    const name = document.getElementById('tplName').value.trim();
+    const lang = document.getElementById('tplLang').value;
+    const body = document.getElementById('tplBody').value.trim();
+    const exName = document.getElementById('exName').value;
+    const exDate = document.getElementById('exDate').value;
+
+    if (!name || !body) { alert('Please fill in template name and body.'); return; }
+    templateName = name;
+
+    const payload = {
+      name: name,
+      language: lang,
+      category: "UTILITY",
+      parameter_format: "NAMED",
+      components: [{
+        type: "BODY",
+        text: body,
+        example: {
+          body_text_named_params: [
+            { param_name: "customer_name", example: exName },
+            { param_name: "event_date", example: exDate }
+          ]
+        }
+      }]
+    };
+
+    showResponse('createResponse', { status: 'sending...', payload });
+
+    const res = await fetch(`https://graph.facebook.com/v25.0/${pageId}/message_templates?access_token=${pageToken}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    showResponse('createResponse', data);
+
+    if (data.status === 'APPROVED' || data.id) {
+      document.getElementById('btn3').classList.add('done');
+      document.getElementById('templateStatus').innerHTML = `
+        <span class="badge badge-success">APPROVED</span>
+        <span style="font-family:'DM Mono',monospace;font-size:12px;color:var(--muted);margin-left:8px">ID: ${data.id}</span>
+      `;
+    }
+  }
+
+  // ── Get PSID ──
+  function getMyPsid() {
+    if (!pageToken || !pageId) { alert('Please select a page first.'); return; }
+    FB.api('/me', function(me) {
+      FB.api(`/${pageId}/conversations?user_id=${me.id}&access_token=${pageToken}`, function(res) {
+        if (res.data && res.data.length > 0) {
+          FB.api(`/${res.data[0].id}/participants?access_token=${pageToken}`, function(p) {
+            const user = p.data && p.data.find(x => x.id !== pageId);
+            if (user) document.getElementById('recipientPsid').value = user.id;
+          });
+        } else {
+          alert('No conversation found. Please send a message to the page first from your personal account.');
+        }
+      });
+    });
+  }
+
+  // ── Send Message ──
+  async function sendMessage() {
+    if (!pageToken || !pageId) { alert('Please select a page first.'); return; }
+    if (!templateName) { alert('Please create a template first (Step 3).'); return; }
+    const psid = document.getElementById('recipientPsid').value.trim();
+    const name = document.getElementById('sendName').value.trim();
+    const date = document.getElementById('sendDate').value.trim();
+    if (!psid) { alert('Please enter recipient PSID.'); return; }
+
+    const payload = {
+      recipient: { id: psid },
+      message: {
+        template: {
+          name: templateName,
+          language: { code: document.getElementById('tplLang').value },
+          components: [{
+            type: "body",
+            parameters: [
+              { type: "text", parameter_name: "customer_name", text: name || "田中" },
+              { type: "text", parameter_name: "event_date", text: date || "2025年5月10日" }
+            ]
+          }]
+        }
+      }
+    };
+
+    const res = await fetch(`https://graph.facebook.com/v25.0/${pageId}/messages?access_token=${pageToken}`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    const data = await res.json();
+    showResponse('sendResponse', data);
+
+    if (data.message_id || data.recipient_id) {
+      document.getElementById('btn4').classList.add('done');
+      document.getElementById('successCard').style.display = 'block';
+    }
+  }
+
+  // ── Utility ──
+  function showResponse(id, data) {
+    const el = document.getElementById(id);
+    el.classList.add('visible');
+    el.textContent = JSON.stringify(data, null, 2);
+  }
+</script>
+</body>
+</html>
